@@ -90,7 +90,7 @@
     "packages/graphics/nvidia/files/hdr-depth.conf": "863f6c10129a2e6c305c2abff7b5c3dab0bade99f6bd4805109ab44116f352e6",
     "packages/graphics/nvidia/files/select-driver": "76ed996a61931867e75c28abf90d544edc8c4d89f0e5566b27cbb088c7148931",
     "packages/graphics/nvidia/generate-pci-map.py": "78cef860e69b33ecce878be25debee19feea720c4e6efcdf7707c7ad3a26f774",
-    "packages/graphics/nvidia/package.mk": "3660ff72304d0e0228739798f4ceb482f3d0f8655f2ade373b62f30df00896b6",
+    "packages/graphics/nvidia/package.mk": "5705cdd4191ca13fb50c99fed3ef3d7d4a7a303e623ca9527a4347fc2033cef8",
     "packages/graphics/nvidia_egl-gbm/package.mk": "17bdcaa8cff49e43b52c7588e4967be9a52d66e8fcade60f6f8276176211d934",
     "packages/graphics/nvidia_egl-gbm/patches/nvidia_egl-gbm-9000-hook-safety.patch": "2181477fd5c9d0df4ba28635ed52e7013313d078ff031040d451b71a8e895408",
     "packages/linux/package.mk": "7005de98278da51d0f6fb66926e91152b21a59f2ef72cb65021e410288449169",
