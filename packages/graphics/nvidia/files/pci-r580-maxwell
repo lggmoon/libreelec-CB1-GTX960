@@ -1,0 +1,14 @@
+# CB1-960: additional R580 PCI IDs appended to the generated boot table.
+# Format is identical to pci-branches: "<device> <branch>".
+#
+# GM206 (Maxwell 2nd gen / NVDEC 2nd gen) is the only Maxwell part admitted:
+#   - HEVC Main10 4:2:0 hardware decode (needed by DV P5/P7/P8 and HDR10)
+#   - native HDMI 2.0, 4K60
+#   - R580 is the last NVIDIA branch that still supports Maxwell
+#
+# GM204 (13c0/13c1/13c2, NVDEC 1st gen) is deliberately excluded: it decodes
+# HEVC 8-bit only and would fall back to the CPU for every DV/HDR10 source.
+#
+# Entries already classified by the generated table are ignored by package.mk.
+1401 r580
+1402 r580

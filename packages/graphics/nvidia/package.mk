@@ -28,4 +28,15 @@ post_makeinstall_target() {
     "${PKG_BUILD}/supported-gpus/supported-gpus.json" \
     "$(get_build_dir nvidia-pascal)/supported-gpus/supported-gpus.json" \
     "${INSTALL}/usr/lib/nvidia-drivers/pci-branches"
+
+  # CB1-960: the pinned vendor inputs stop listing Maxwell, so the generated
+  # table ends at Pascal. Append the explicitly reviewed GM206 IDs; anything
+  # the generated table already classifies is left untouched.
+  local map="${INSTALL}/usr/lib/nvidia-drivers/pci-branches"
+  while read -r id branch; do
+    case "${id}" in ''|\#*) continue ;; esac
+    [ -n "${branch}" ] || continue
+    grep -q "^${id} " "${map}" && continue
+    printf '%s %s\n' "${id}" "${branch}" >>"${map}"
+  done <"${PKG_DIR}/files/pci-r580-maxwell"
 }
