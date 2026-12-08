@@ -1,0 +1,83 @@
+name: Build GTX960 image
+
+# Manual runs, plus one automatic run when this workflow itself changes.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'CUSTOM_VERSION stamped into the image'
+        required: false
+        default: 'CB1-GTX960'
+  push:
+    paths:
+      - '.github/workflows/build-image.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    # Hosted runner cap is 6h. Fail ourselves at 5h55m so logs survive.
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost \
+                      "$AGENT_TOOLSDIRECTORY"
+          sudo docker image prune -a -f || true
+          df -h / | tail -1
+          avail=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+          echo "free: ${avail}G"
+          [ "${avail}" -ge 30 ] || { echo "insufficient disk: ${avail}G"; exit 1; }
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          yes | sudo ./scripts/checkdeps
+          # checkdeps only covers upstream's list; the merged kernel trees need these
+          sudo apt-get install -y --no-install-recommends \
+            cpio kmod bison flex libelf-dev libssl-dev binutils zstd lz4 rsync
+
+      - name: Show build context
+        run: |
+          nproc
+          free -g | head -2
+          df -h / | tail -1
+
+      - name: Stage CB1 sources
+        run: python3 scripts/cb1-stage.py --check
+
+      - name: Build image
+        env:
+          PROJECT: Generic
+          ARCH: x86_64
+          OFFICIAL: 'no'
+          CUSTOM_VERSION: ${{ inputs.version || 'CB1-GTX960' }}
+        run: |
+          echo "CUSTOM_VERSION=${CUSTOM_VERSION}"
+          # Upstream's secure-update inputs are deliberately omitted: this is an
+          # ordinary development checkout, so the image gets no signed-update
+          # channel. Omit both or provide both; a partial pair fails the build.
+          make image
+
+      - name: Collect artifacts
+        if: always()
+        run: |
+          df -h / | tail -1
+          ls -lh target/ 2>/dev/null || echo "no target/ directory"
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: libreelec-gtx960
+          path: |
+            target/*.img.gz
+            target/*.tar
+            target/*.sha256
+          if-no-files-found: error
+          retention-days: 14
